@@ -3,6 +3,7 @@ export const MAP_H = 26;
 
 /** Pixels per map-unit at scale=1 (fits full map on screen) */
 export function baseScale(screenW: number, screenH: number): number {
+  if (screenW <= 0 || screenH <= 0) return 1;
   return Math.min(screenW / MAP_W, screenH / MAP_H);
 }
 

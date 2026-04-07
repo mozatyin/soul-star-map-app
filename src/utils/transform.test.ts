@@ -4,6 +4,11 @@ describe('baseScale', () => {
   it('fits map in portrait screen', () => {
     expect(baseScale(390, 844)).toBeCloseTo(390/16, 1);
   });
+
+  it('returns 1 for zero dimensions (safe default)', () => {
+    expect(baseScale(0, 0)).toBe(1);
+    expect(baseScale(0, 844)).toBe(1);
+  });
 });
 
 describe('mapToScreen', () => {
