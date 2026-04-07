@@ -1,5 +1,5 @@
 // src/hooks/useMapGesture.ts
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
 import { Gesture } from 'react-native-gesture-handler';
@@ -50,7 +50,7 @@ export function useMapGesture(onTap: (mx: number, my: number, currentScale: numb
     const tapGesture = Gesture.Tap()
       .onEnd((e) => {
         'worklet';
-        const { mx, my } = screenToMap(e.x, e.y, scale.value, translateX.value, translateY.value, W, H, bs);
+        const { mx, my } = screenToMap(e.x, e.y, 1, 0, 0, W, H, bs);
         runOnJS(onTap)(mx, my, scale.value);
       });
 
@@ -58,12 +58,12 @@ export function useMapGesture(onTap: (mx: number, my: number, currentScale: numb
   }, [onTap]); // eslint-disable-line react-hooks/exhaustive-deps — shared values are stable references
 
   /** Animate to center a map point (mx, my) at target scale */
-  function zoomToPoint(mx: number, my: number, targetScale = 3.5) {
-    const { sx, sy } = mapToScreen(mx, my, targetScale, 0, 0, W, H, bs);
+  const zoomToPoint = useCallback((mx: number, my: number, targetScale = 3.5) => {
+    const { sx, sy } = mapToScreen(mx, my, 1, 0, 0, W, H, bs);
     scale.value = withSpring(targetScale, { damping: 18, stiffness: 120 });
     translateX.value = withSpring(W / 2 - sx, { damping: 18, stiffness: 120 });
     translateY.value = withSpring(H / 2 - sy, { damping: 18, stiffness: 120 });
-  }
+  }, []); // shared values are stable refs
 
   function resetView() {
     scale.value = withTiming(1, { duration: 400 });

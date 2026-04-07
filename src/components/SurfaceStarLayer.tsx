@@ -9,7 +9,6 @@ interface Props {
   W: number;
   H: number;
   bs: number;
-  scale: number;
   font?: SkFont | null;
   selectedIndex?: number;
 }
@@ -28,14 +27,14 @@ const GLOW_LAYERS = [
  * 6-layer glow and white hot core. Labels always visible.
  * Coordinates at base scale; caller applies zoom/pan via parent container.
  */
-export function SurfaceStarLayer({ W, H, bs, scale, font, selectedIndex }: Props) {
+export function SurfaceStarLayer({ W, H, bs, font, selectedIndex }: Props) {
   const elements = useMemo(() => {
     return SURF.map((star, i) => {
       // Architecture B: all layers render at base scale (scale=1, no translation).
       // The parent Animated.View applies the zoom/pan CSS transform to the entire Canvas.
       const { sx, sy } = mapToScreen(star.x, star.y, 1, 0, 0, W, H, bs);
       // Cap glow growth: base radius scales with bs, capped at scale 2.5 equivalent
-      const baseR = star.rGlow * bs * Math.min(scale, 2.5) * 0.4;
+      const baseR = star.rGlow * bs * 0.4;
       const isSelected = i === selectedIndex;
       const opacityBoost = isSelected ? 1.4 : 1.0;
 
@@ -76,7 +75,7 @@ export function SurfaceStarLayer({ W, H, bs, scale, font, selectedIndex }: Props
         </Group>
       );
     });
-  }, [W, H, bs, scale, font, selectedIndex]);
+  }, [W, H, bs, font, selectedIndex]);
 
   return <Group>{elements}</Group>;
 }

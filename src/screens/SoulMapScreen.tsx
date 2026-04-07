@@ -18,8 +18,7 @@ import { DetailDrawer } from '../components/DetailDrawer';
 import { LayerLegend } from '../components/LayerLegend';
 import { findTappedElement } from '../utils/tapDetect';
 import type { TappedElement } from '../utils/tapDetect';
-
-const SURF_LABELS = ['职业转型', '新关系', '搬家计划', '健康习惯', '创意项目'];
+import { SURF } from '../data/soulData';
 
 export function SoulMapScreen() {
   const { width: W, height: H } = useWindowDimensions();
@@ -39,7 +38,7 @@ export function SoulMapScreen() {
     const el = findTappedElement(mx, my, currentScale);
     setSelected(el);
     if (el?.type === 'surface') {
-      const idx = SURF_LABELS.indexOf(el.label);
+      const idx = SURF.findIndex(s => s.label === el.label);
       setSelectedSurfIdx(idx >= 0 ? idx : undefined);
     } else {
       setSelectedSurfIdx(undefined);
@@ -95,7 +94,6 @@ export function SoulMapScreen() {
               W={W}
               H={H}
               bs={bs}
-              scale={uiScale}
               font={font}
               selectedIndex={selectedSurfIdx}
             />
