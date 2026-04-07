@@ -43,6 +43,7 @@ export function screenToMap(
   screenW: number, screenH: number,
   bs: number
 ): { mx: number; my: number } {
+  'worklet';
   const originX = (screenW - MAP_W * bs) / 2;
   const originY = (screenH - MAP_H * bs) / 2;
   const mx = (sx - originX - tx) / (bs * scale);

@@ -1,6 +1,7 @@
 // src/hooks/useMapGesture.ts
+import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
-import { useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
+import { useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
 import { Gesture } from 'react-native-gesture-handler';
 import { baseScale, mapToScreen, screenToMap } from '../utils/transform';
 
@@ -20,32 +21,41 @@ export function useMapGesture(onTap: (mx: number, my: number) => void) {
   const savedTX = useSharedValue(0);
   const savedTY = useSharedValue(0);
 
-  const panGesture = Gesture.Pan()
-    .onBegin(() => {
-      savedTX.value = translateX.value;
-      savedTY.value = translateY.value;
-    })
-    .onUpdate((e) => {
-      translateX.value = savedTX.value + e.translationX;
-      translateY.value = savedTY.value + e.translationY;
-    });
+  const composed = useMemo(() => {
+    const panGesture = Gesture.Pan()
+      .minPointers(1)
+      .maxPointers(1)
+      .onBegin(() => {
+        'worklet';
+        savedTX.value = translateX.value;
+        savedTY.value = translateY.value;
+      })
+      .onUpdate((e) => {
+        'worklet';
+        translateX.value = savedTX.value + e.translationX;
+        translateY.value = savedTY.value + e.translationY;
+      });
 
-  const pinchGesture = Gesture.Pinch()
-    .onBegin(() => {
-      savedScale.value = scale.value;
-    })
-    .onUpdate((e) => {
-      const next = savedScale.value * e.scale;
-      scale.value = Math.max(SCALE_MIN, Math.min(SCALE_MAX, next));
-    });
+    const pinchGesture = Gesture.Pinch()
+      .onBegin(() => {
+        'worklet';
+        savedScale.value = scale.value;
+      })
+      .onUpdate((e) => {
+        'worklet';
+        const next = savedScale.value * e.scale;
+        scale.value = Math.max(SCALE_MIN, Math.min(SCALE_MAX, next));
+      });
 
-  const tapGesture = Gesture.Tap()
-    .onEnd((e) => {
-      const { mx, my } = screenToMap(e.x, e.y, scale.value, translateX.value, translateY.value, W, H, bs);
-      runOnJS(onTap)(mx, my);
-    });
+    const tapGesture = Gesture.Tap()
+      .onEnd((e) => {
+        'worklet';
+        const { mx, my } = screenToMap(e.x, e.y, scale.value, translateX.value, translateY.value, W, H, bs);
+        runOnJS(onTap)(mx, my);
+      });
 
-  const composed = Gesture.Simultaneous(panGesture, pinchGesture, tapGesture);
+    return Gesture.Simultaneous(panGesture, pinchGesture, tapGesture);
+  }, [onTap]); // eslint-disable-line react-hooks/exhaustive-deps — shared values are stable references
 
   /** Animate to center a map point (mx, my) at target scale */
   function zoomToPoint(mx: number, my: number, targetScale = 3.5) {
