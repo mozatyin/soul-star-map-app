@@ -9,6 +9,8 @@ interface Props {
   W: number;
   H: number;
   bs: number;
+  /** Current user zoom level — used for label visibility threshold only. Coordinates are always at scale=1. */
+  scale: number;
   font?: SkFont | null;
 }
 
@@ -17,7 +19,7 @@ interface Props {
  * multi-layer glow stars, and font-dependent labels.
  * Renders at base scale (scale=1); caller applies zoom/pan via parent container.
  */
-export function ConstellationLayer({ W, H, bs, font }: Props) {
+export function ConstellationLayer({ W, H, bs, scale, font }: Props) {
   const elements = useMemo(() => {
     return CONSTS.map((group, gi) => {
       const screenPts = group.stars.map((s) =>
@@ -56,7 +58,8 @@ export function ConstellationLayer({ W, H, bs, font }: Props) {
             const { sx, sy } = screenPts[si];
             // Radius scales with bs; sz 12–22 maps to ~2–5 px base
             const baseR = (star.sz / 22) * 4 + 1;
-            const r = baseR * Math.sqrt(bs / 24); // normalize to typical bs
+            // 24 ≈ typical bs on a 390pt-wide phone (min(390/16, 844/26) ≈ 24.4)
+            const r = baseR * Math.sqrt(bs / 24);
 
             return (
               <Group key={si}>
@@ -71,8 +74,8 @@ export function ConstellationLayer({ W, H, bs, font }: Props) {
                 {/* Star core */}
                 <Circle cx={sx} cy={sy} r={r * 0.6} color={group.color} />
 
-                {/* Label (only if font available) */}
-                {font && (
+                {/* Label (only if font available and zoomed in past 1.2×) */}
+                {font && scale > 1.2 && (
                   <Text
                     x={sx - (star.label.length * 3.5)}
                     y={sy - r * 2}
@@ -87,7 +90,7 @@ export function ConstellationLayer({ W, H, bs, font }: Props) {
         </Group>
       );
     });
-  }, [W, H, bs, font]);
+  }, [W, H, bs, scale, font]);
 
   return <Group>{elements}</Group>;
 }
