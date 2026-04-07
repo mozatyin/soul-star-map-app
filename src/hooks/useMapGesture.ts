@@ -8,7 +8,7 @@ import { baseScale, mapToScreen, screenToMap } from '../utils/transform';
 const SCALE_MIN = 0.5;
 const SCALE_MAX = 8.0;
 
-export function useMapGesture(onTap: (mx: number, my: number) => void) {
+export function useMapGesture(onTap: (mx: number, my: number, currentScale: number) => void) {
   const { width: W, height: H } = useWindowDimensions();
   const bs = baseScale(W, H);
 
@@ -51,7 +51,7 @@ export function useMapGesture(onTap: (mx: number, my: number) => void) {
       .onEnd((e) => {
         'worklet';
         const { mx, my } = screenToMap(e.x, e.y, scale.value, translateX.value, translateY.value, W, H, bs);
-        runOnJS(onTap)(mx, my);
+        runOnJS(onTap)(mx, my, scale.value);
       });
 
     return Gesture.Simultaneous(panGesture, pinchGesture, tapGesture);

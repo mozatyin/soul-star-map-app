@@ -34,8 +34,8 @@ export function SoulMapScreen() {
   // avoiding the useFont(null) trap (null typeface → null font, labels suppressed).
   const font = useMemo(() => matchFont({ fontSize: 11 }), []);
 
-  const handleTap = useCallback((mx: number, my: number) => {
-    const el = findTappedElement(mx, my, 1.0);
+  const handleTap = useCallback((mx: number, my: number, currentScale: number) => {
+    const el = findTappedElement(mx, my, currentScale);
     setSelected(el);
     if (el?.type === 'surface') {
       const idx = SURF_LABELS.indexOf(el.label);
@@ -51,8 +51,12 @@ export function SoulMapScreen() {
   // Sync worklet-side scale to JS state for layer label threshold
   useAnimatedReaction(
     () => scale.value,
-    (val) => {
-      runOnJS(setUiScale)(val);
+    (val, prev) => {
+      'worklet';
+      // Only update React state when the 1.2 threshold is crossed (reduces JS-thread updates)
+      if (prev === null || (val > 1.2) !== (prev > 1.2)) {
+        runOnJS(setUiScale)(val);
+      }
     },
     [scale],
   );
