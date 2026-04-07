@@ -2,8 +2,9 @@
 import React, { useMemo } from 'react';
 import { Group, Circle, BlurMask, Text } from '@shopify/react-native-skia';
 import type { SkFont } from '@shopify/react-native-skia';
-import { SURF } from '../data/soulData';
+import { SURF as DEFAULT_SURF } from '../data/soulData';
 import { mapToScreen } from '../utils/transform';
+import type { SurfaceStar } from '../data/types';
 
 interface Props {
   W: number;
@@ -11,6 +12,7 @@ interface Props {
   bs: number;
   font?: SkFont | null;
   selectedIndex?: number;
+  surf?: SurfaceStar[];
 }
 
 const GLOW_LAYERS = [
@@ -27,9 +29,9 @@ const GLOW_LAYERS = [
  * 6-layer glow and white hot core. Labels always visible.
  * Coordinates at base scale; caller applies zoom/pan via parent container.
  */
-export function SurfaceStarLayer({ W, H, bs, font, selectedIndex }: Props) {
+export function SurfaceStarLayer({ W, H, bs, font, selectedIndex, surf = DEFAULT_SURF }: Props) {
   const elements = useMemo(() => {
-    return SURF.map((star, i) => {
+    return surf.map((star, i) => {
       // Architecture B: all layers render at base scale (scale=1, no translation).
       // The parent Animated.View applies the zoom/pan CSS transform to the entire Canvas.
       const { sx, sy } = mapToScreen(star.x, star.y, 1, 0, 0, W, H, bs);
@@ -75,7 +77,7 @@ export function SurfaceStarLayer({ W, H, bs, font, selectedIndex }: Props) {
         </Group>
       );
     });
-  }, [W, H, bs, font, selectedIndex]);
+  }, [W, H, bs, font, selectedIndex, surf]);
 
   return <Group>{elements}</Group>;
 }

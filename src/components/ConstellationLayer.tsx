@@ -2,8 +2,9 @@
 import React, { useMemo } from 'react';
 import { Group, Circle, BlurMask, Line, Text } from '@shopify/react-native-skia';
 import type { SkFont } from '@shopify/react-native-skia';
-import { CONSTS } from '../data/soulData';
+import { CONSTS as DEFAULT_CONSTS } from '../data/soulData';
 import { mapToScreen } from '../utils/transform';
+import type { ConstellationGroup } from '../data/types';
 
 interface Props {
   W: number;
@@ -12,6 +13,7 @@ interface Props {
   /** Current user zoom level — used for label visibility threshold only. Coordinates are always at scale=1. */
   scale: number;
   font?: SkFont | null;
+  consts?: ConstellationGroup[];
 }
 
 /**
@@ -19,9 +21,9 @@ interface Props {
  * multi-layer glow stars, and font-dependent labels.
  * Renders at base scale (scale=1); caller applies zoom/pan via parent container.
  */
-export function ConstellationLayer({ W, H, bs, scale, font }: Props) {
+export function ConstellationLayer({ W, H, bs, scale, font, consts = DEFAULT_CONSTS }: Props) {
   const elements = useMemo(() => {
-    return CONSTS.map((group, gi) => {
+    return consts.map((group, gi) => {
       const screenPts = group.stars.map((s) =>
         mapToScreen(s.x, s.y, 1, 0, 0, W, H, bs)
       );
@@ -90,7 +92,7 @@ export function ConstellationLayer({ W, H, bs, scale, font }: Props) {
         </Group>
       );
     });
-  }, [W, H, bs, scale, font]);
+  }, [W, H, bs, scale, font, consts]);
 
   return <Group>{elements}</Group>;
 }

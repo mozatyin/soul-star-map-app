@@ -24,7 +24,9 @@ const SURF_DESC: Record<string, string> = {
 export function findTappedElement(
   mx: number,
   my: number,
-  scale: number
+  scale: number,
+  surfData = SURF,
+  constsData = CONSTS,
 ): TappedElement | null {
   const hitSurf  = SURFACE_HIT_RADIUS / Math.sqrt(scale);
   const hitConst = CONST_HIT_RADIUS   / Math.sqrt(scale);
@@ -33,7 +35,7 @@ export function findTappedElement(
   let bestDist = Infinity;
 
   // Check surface stars first (highest priority)
-  for (const s of SURF) {
+  for (const s of surfData) {
     const d = Math.hypot(mx - s.x, my - s.y);
     if (d < hitSurf && d < bestDist) {
       bestDist = d;
@@ -53,7 +55,7 @@ export function findTappedElement(
   bestDist = Infinity;
 
   // Check constellation stars
-  for (const group of CONSTS) {
+  for (const group of constsData) {
     for (const s of group.stars) {
       const d = Math.hypot(mx - s.x, my - s.y);
       if (d < hitConst && d < bestDist) {

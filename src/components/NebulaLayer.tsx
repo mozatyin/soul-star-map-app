@@ -1,13 +1,15 @@
 // src/components/NebulaLayer.tsx
 import React, { useMemo } from 'react';
 import { Circle, BlurMask, Group } from '@shopify/react-native-skia';
-import { NEBS } from '../data/soulData';
+import { NEBS as DEFAULT_NEBS } from '../data/soulData';
 import { mapToScreen } from '../utils/transform';
+import type { NebulaData } from '../data/types';
 
 interface Props {
   W: number;
   H: number;
   bs: number;
+  nebs?: NebulaData[];
 }
 
 // Parse hex color to rgba string
@@ -68,9 +70,9 @@ function nebBlobs(
  * Zoom/pan transforms must be applied by the caller's parent container — this component
  * always renders at scale=1 with no translation offset.
  */
-export function NebulaLayer({ W, H, bs }: Props) {
+export function NebulaLayer({ W, H, bs, nebs = DEFAULT_NEBS }: Props) {
   const elements = useMemo(() => {
-    return NEBS.map((neb) => {
+    return nebs.map((neb) => {
       const { sx: cx, sy: cy } = mapToScreen(neb.cx, neb.cy, 1, 0, 0, W, H, bs);
       const blobs = nebBlobs(neb.seed, neb.sc, bs);
 
@@ -103,7 +105,7 @@ export function NebulaLayer({ W, H, bs }: Props) {
         </Group>
       );
     });
-  }, [W, H, bs]);
+  }, [W, H, bs, nebs]);
 
   return <Group>{elements}</Group>;
 }
