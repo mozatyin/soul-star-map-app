@@ -63,6 +63,11 @@ function nebBlobs(
   return blobs;
 }
 
+/**
+ * Renders 5 nebula clouds (底层 Deep Soul layer) in map coordinates at base scale.
+ * Zoom/pan transforms must be applied by the caller's parent container — this component
+ * always renders at scale=1 with no translation offset.
+ */
 export function NebulaLayer({ W, H, bs }: Props) {
   const elements = useMemo(() => {
     return NEBS.map((neb) => {
@@ -91,7 +96,7 @@ export function NebulaLayer({ W, H, bs }: Props) {
 
             return (
               <Circle key={i} cx={bx} cy={by} r={blob.radius} color={color}>
-                <BlurMask blur={Math.max(4, blurSigma)} style="normal" respectCTM />
+                <BlurMask blur={Math.max(4, blurSigma)} style="normal" respectCTM={false} />
               </Circle>
             );
           })}
