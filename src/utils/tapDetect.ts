@@ -50,6 +50,8 @@ export function findTappedElement(
   }
   if (best) return best;
 
+  bestDist = Infinity;
+
   // Check constellation stars
   for (const group of CONSTS) {
     for (const s of group.stars) {
