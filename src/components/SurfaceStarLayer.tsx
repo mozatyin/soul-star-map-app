@@ -31,6 +31,8 @@ const GLOW_LAYERS = [
 export function SurfaceStarLayer({ W, H, bs, scale, font, selectedIndex }: Props) {
   const elements = useMemo(() => {
     return SURF.map((star, i) => {
+      // Architecture B: all layers render at base scale (scale=1, no translation).
+      // The parent Animated.View applies the zoom/pan CSS transform to the entire Canvas.
       const { sx, sy } = mapToScreen(star.x, star.y, 1, 0, 0, W, H, bs);
       // Cap glow growth: base radius scales with bs, capped at scale 2.5 equivalent
       const baseR = star.rGlow * bs * Math.min(scale, 2.5) * 0.4;
@@ -58,7 +60,7 @@ export function SurfaceStarLayer({ W, H, bs, scale, font, selectedIndex }: Props
           ))}
 
           {/* White hot core dot */}
-          <Circle cx={sx} cy={sy} r={baseR * 0.12} color="white" opacity={0.96} />
+          <Circle cx={sx} cy={sy} r={baseR * 0.12} color="white" opacity={Math.min(1, 0.96 * opacityBoost)} />
 
           {/* Label — always visible */}
           {font && (
