@@ -21,7 +21,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Dimensions,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -31,7 +30,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { TappedElement } from '../utils/tapDetect';
 
-const { height: SCREEN_H } = Dimensions.get('window');
 const DRAWER_H = 220;
 
 interface Props {
