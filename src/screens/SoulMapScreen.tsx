@@ -15,6 +15,7 @@ import { NebulaLayer } from '../components/NebulaLayer';
 import { ConstellationLayer } from '../components/ConstellationLayer';
 import { SurfaceStarLayer } from '../components/SurfaceStarLayer';
 import { DetailDrawer } from '../components/DetailDrawer';
+import { LayerLegend } from '../components/LayerLegend';
 import { findTappedElement } from '../utils/tapDetect';
 import type { TappedElement } from '../utils/tapDetect';
 
@@ -103,7 +104,7 @@ export function SoulMapScreen() {
       </GestureDetector>
 
       <DetailDrawer element={selected} onClose={handleClose} onZoom={handleZoom} />
-      {/* LayerLegend added in Task 12 */}
+      <LayerLegend />
     </View>
   );
 }
