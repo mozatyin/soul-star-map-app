@@ -31,7 +31,9 @@ export function SoulMapScreen() {
   const [selectedSurfIdx, setSelectedSurfIdx] = useState<number | undefined>(undefined);
   const [uiScale, setUiScale] = useState(1);
 
-  const font = useMemo(() => matchFont({ fontSize: 11 }), []);
+  const font = useMemo(() => {
+    try { return matchFont({ fontSize: 11 }); } catch { return null; }
+  }, []);
 
   // Character timeline
   const timeline = useCharacterTimeline(BAOYUE);
